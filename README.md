@@ -1,16 +1,24 @@
-## Hi there 👋
+# 🍃 TeaLeaf - Fresh Tea, Delivered
 
-<!--
-**ankitaops/ankitaops** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+TeaLeaf ek modern tea e-commerce website hai, jahan user fresh tea browse kar sakta hai, cart me add kar sakta hai aur checkout kar sakta hai.
 
-Here are some ideas to get you started:
+## ✨ Features
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+- 🛍️ Tea products browse karo
+- 🛒 Cart me add / remove
+- 💳 Easy checkout
+- 👨‍💼 Admin panel - products manage karo
+- 📱 Mobile friendly design
+
+## 🛠️ Tech Stack
+
+- Frontend - HTML, CSS, JavaScript
+- Backend - Node.js / Express
+- Database - MongoDB
+
+## 🚀 Kaise Chalaye
+
+```bash
+cd backend
+npm install
+npm start
