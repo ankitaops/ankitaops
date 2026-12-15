@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeaLeaf - Contact Us</title>
+    <link rel="stylesheet" href="common.css">
+</head>
+<body>
+
+<div id="common-header"></div>
+
+<section style="background:#2d6a4f;color:#fff;text-align:center;padding:50px 20px;">
+    <h1>Contact Us</h1>
+    <p style="color:#d8f3dc;margin-top:8px;">We'd love to hear from you</p>
+</section>
+
+<main class="tl-container" style="max-width:560px;">
+    <form id="contact-form" style="display:flex;flex-direction:column;gap:14px;">
+        <input class="tl-input" type="text" id="c-name" placeholder="Your Name" required>
+        <input class="tl-input" type="email" id="c-email" placeholder="Your Email" required>
+        <input class="tl-input" type="tel" id="c-phone" placeholder="Phone Number" required>
+        <textarea class="tl-input" id="c-msg" rows="4" placeholder="Your Message" required></textarea>
+        <button type="submit" class="tl-btn">Send Message</button>
+        <p id="c-status" style="color:#2d6a4f;font-weight:600;"></p>
+    </form>
+</main>
+
+<div id="common-footer"></div>
+
+<script src="js/common.js"></script>
+<script>
+document.getElementById('contact-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+        name: document.getElementById('c-name').value.trim(),
+        email: document.getElementById('c-email').value.trim(),
+        phone: document.getElementById('c-phone').value.trim(),
+        message: document.getElementById('c-msg').value.trim()
+    };
+    try {
+        await window.TeaLeaf.apiFetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+    } catch {}
+    document.getElementById('c-status').textContent = 'Thank you! Your message has been received.';
+    window.TeaLeaf.showToast('Message sent!');
+    e.target.reset();
+});
+</script>
+</body>
+</html>

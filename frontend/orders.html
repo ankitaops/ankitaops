@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeaLeaf - My Orders</title>
+    <link rel="stylesheet" href="common.css">
+</head>
+<body>
+
+<div id="common-header"></div>
+
+<main class="tl-container">
+    <h1 style="color:#1b4332;margin-bottom:20px;">My Orders</h1>
+    <div id="orders-list"></div>
+</main>
+
+<div id="common-footer"></div>
+
+<script src="js/common.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const listEl = document.getElementById('orders-list');
+    const { apiFetch, ORDERS_KEY } = window.TeaLeaf;
+    let orders = [];
+    try {
+        orders = await apiFetch('/api/orders');
+    } catch {
+        orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+    }
+
+    if (!orders.length) {
+        listEl.innerHTML = `<div style="text-align:center;padding:50px;background:#f4f8f5;border-radius:14px;"><h3 style="color:#2d6a4f;margin-bottom:12px;">No orders yet</h3><a href="shop.html" class="tl-btn">Shop Now</a></div>`;
+        return;
+    }
+
+    listEl.innerHTML = orders.map((o) => `
+        <div style="border:1px solid #e6efe9;border-radius:12px;padding:18px;margin-bottom:16px;background:#fff;">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <strong style="color:#2d6a4f;">Order ID: ${o.orderId}</strong>
+                <span style="background:#e9f5ee;color:#2d6a4f;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700;">${o.status || 'Placed'}</span>
+            </div>
+            <p style="font-size:14px;color:#555;margin-bottom:8px;">Deliver to: ${o.customerName} • ${o.address}</p>
+            <div style="font-size:14px;margin-bottom:8px;">${o.items.map((i) => `${i.name} (×${i.quantity})`).join(', ')}</div>
+            <strong style="color:#1b4332;">Total: ₹${Number(o.total).toLocaleString('en-IN')}</strong>
+        </div>
+    `).join('');
+});
+</script>
+</body>
+</html>

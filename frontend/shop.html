@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeaLeaf - Shop All Teas</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .shop-hero { background: #2d6a4f; color: #fff; text-align: center; padding: 44px 20px; }
+        .shop-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 20px;
+        }
+        .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+        .filters button {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid #2d6a4f;
+            background: #fff;
+            color: #2d6a4f;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .filters button.selected { background: #2d6a4f; color: #fff; }
+        .sort-select { padding: 8px 14px; border-radius: 20px; border: 1px solid #2d6a4f; color: #1b4332; }
+    </style>
+</head>
+<body>
+
+<div id="common-header"></div>
+
+<section class="shop-hero">
+    <h1>Shop Our Herbal Teas</h1>
+    <p style="color:#d8f3dc;margin-top:6px;">Filter by category, price, or rating</p>
+</section>
+
+<main class="tl-container">
+    <div class="shop-controls">
+        <div class="filters" id="category-filters">
+            <button class="selected" data-cat="All">All</button>
+            <button data-cat="Green Tea">Green Tea</button>
+            <button data-cat="Herbal Tea">Herbal Tea</button>
+            <button data-cat="Black Tea">Black Tea</button>
+            <button data-cat="Chamomile">Chamomile</button>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <select id="sort-select" class="sort-select">
+                <option value="">Sort: Default</option>
+                <option value="low">Price: Low to High</option>
+                <option value="high">Price: High to Low</option>
+                <option value="rating">Top Rated</option>
+            </select>
+            <select id="rating-select" class="sort-select">
+                <option value="">Rating: All</option>
+                <option value="4.5">4.5★ & above</option>
+                <option value="4.8">4.8★ & above</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="tl-products-grid" id="shop-products"></div>
+</main>
+
+<div id="common-footer"></div>
+
+<script src="js/common.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const grid = document.getElementById('shop-products');
+    const btns = document.querySelectorAll('#category-filters button');
+    const sortSelect = document.getElementById('sort-select');
+    const ratingSelect = document.getElementById('rating-select');
+
+    const urlCat = new URLSearchParams(window.location.search).get('category');
+    let activeCat = urlCat || 'All';
+
+    btns.forEach((b) => {
+        b.classList.toggle('selected', b.dataset.cat.toLowerCase() === activeCat.toLowerCase());
+        b.addEventListener('click', () => {
+            btns.forEach((x) => x.classList.remove('selected'));
+            b.classList.add('selected');
+            activeCat = b.dataset.cat;
+            loadShop();
+        });
+    });
+
+    sortSelect.addEventListener('change', loadShop);
+    ratingSelect.addEventListener('change', loadShop);
+
+    async function loadShop() {
+        const items = await window.TeaLeaf.getProducts({
+            category: activeCat,
+            sort: sortSelect.value,
+            minRating: ratingSelect.value
+        });
+
+        if (!items.length) {
+            grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:30px;color:#2d6a4f;font-weight:600;">No tea found</p>';
+            return;
+        }
+
+        grid.innerHTML = items.map((tea) => `
+            <article class="tl-card">
+                <div class="tl-card-img" onclick="location.href='product.html?id=${tea.id}'">
+                    <span class="tl-tag">${tea.tag || 'FRESH'}</span>
+                    <img src="${tea.image}" alt="${tea.name}">
+                </div>
+                <div class="tl-card-body">
+                    <span class="tl-card-cat">${tea.category.toUpperCase()}</span>
+                    <h3 class="tl-card-title" onclick="location.href='product.html?id=${tea.id}'">${tea.name}</h3>
+                    <p style="color:#f4a261;font-size:13px;margin-bottom:6px;">★ ${tea.rating || 4.7} (${tea.reviewsCount || 100})</p>
+                    <p class="tl-card-desc">${tea.description}</p>
+                    <div class="tl-card-bottom">
+                        <span class="tl-price">₹${Number(tea.price).toLocaleString('en-IN')}</span>
+                        <button class="tl-btn" onclick='window.addToBag(${JSON.stringify(tea)})'>Add to Cart</button>
+                    </div>
+                </div>
+            </article>
+        `).join('');
+    }
+
+    loadShop();
+});
+</script>
+</body>
+</html>

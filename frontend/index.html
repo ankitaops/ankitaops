@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeaLeaf - Herbal Tea</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .hero {
+            background: linear-gradient(135deg, #f4f8f5 0%, #d8f3dc 100%);
+            padding: 64px 5%;
+            text-align: center;
+        }
+        .hero .tagline {
+            display: inline-block;
+            background: #e9f5ee;
+            color: #2d6a4f;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .hero h1 { font-size: clamp(30px, 5vw, 50px); color: #1b4332; margin-bottom: 14px; }
+        .hero h1 span { color: #2d6a4f; }
+        .hero p { color: #444; font-size: 17px; margin-bottom: 24px; }
+        .cat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+        .cat-card {
+            background: #f4f8f5;
+            border: 1px solid #d8e6dc;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #1b4332;
+            font-weight: 700;
+        }
+        .cat-card:hover { background: #2d6a4f; color: #fff; }
+    </style>
+</head>
+<body>
+
+<div id="common-header"></div>
+
+<section class="hero">
+    <div class="tagline">🍃 Healthy Life • Better Tomorrow</div>
+    <h1>Premium Herbal Tea <span>Crafted</span> for Everyday Wellness.</h1>
+    <p>Pure ingredients. Natural goodness. Free delivery on orders above ₹499.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="shop.html" class="tl-btn">Shop Now →</a>
+        <a href="Benefits.html" class="tl-btn tl-btn-outline">Explore Benefits</a>
+    </div>
+</section>
+
+<main class="tl-container">
+    <h2 style="color:#1b4332;margin-bottom:6px;">Shop by Category</h2>
+    <div class="cat-grid">
+        <a class="cat-card" href="shop.html?category=Green%20Tea">🍵 Green Tea</a>
+        <a class="cat-card" href="shop.html?category=Herbal%20Tea">🌿 Herbal Tea</a>
+        <a class="cat-card" href="shop.html?category=Black%20Tea">☕ Black Tea</a>
+        <a class="cat-card" href="shop.html?category=Chamomile">🌼 Chamomile</a>
+    </div>
+
+    <h2 style="color:#1b4332;margin-top:44px;margin-bottom:6px;">Best Sellers</h2>
+    <div class="tl-products-grid" id="home-products"></div>
+</main>
+
+<div id="common-footer"></div>
+
+<script src="js/common.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const grid = document.getElementById('home-products');
+    const products = await window.TeaLeaf.getProducts();
+
+    grid.innerHTML = products.slice(0, 4).map((tea) => `
+        <article class="tl-card">
+            <div class="tl-card-img" onclick="location.href='product.html?id=${tea.id}'">
+                <span class="tl-tag">${tea.tag || 'FRESH'}</span>
+                <img src="${tea.image}" alt="${tea.name}">
+            </div>
+            <div class="tl-card-body">
+                <span class="tl-card-cat">${tea.category.toUpperCase()}</span>
+                <h3 class="tl-card-title" onclick="location.href='product.html?id=${tea.id}'">${tea.name}</h3>
+                <p style="color:#f4a261;font-size:13px;margin-bottom:6px;">★ ${tea.rating || 4.8} (${tea.reviewsCount || 100})</p>
+                <p class="tl-card-desc">${tea.description}</p>
+                <div class="tl-card-bottom">
+                    <span class="tl-price">₹${Number(tea.price).toLocaleString('en-IN')}</span>
+                    <button class="tl-btn" onclick='window.addToBag(${JSON.stringify(tea)})'>Add to Cart</button>
+                </div>
+            </div>
+        </article>
+    `).join('');
+});
+</script>
+</body>
+</html>

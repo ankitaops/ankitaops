@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeaLeaf - My Cart</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .cart-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid #e6efe9; flex-wrap: wrap; }
+        .cart-item-info { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 200px; }
+        .cart-item-info img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+        .cart-qty { display: flex; align-items: center; gap: 10px; }
+        .cart-qty button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #2d6a4f; background: #fff; color: #2d6a4f; font-weight: 700; cursor: pointer; }
+        .cart-summary { margin-top: 24px; padding: 24px; background: #f4f8f5; border-radius: 14px; }
+    </style>
+</head>
+<body>
+
+<div id="common-header"></div>
+
+<main class="tl-container" id="cart-container"></main>
+
+<div id="common-footer"></div>
+
+<script src="js/common.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('cart-container');
+    const { apiFetch, getCart, getLocalBag, updateCartBadge, showToast, BAG_KEY } = window.TeaLeaf;
+
+    async function updateQty(item, newQty) {
+        try {
+            const updated = await apiFetch(`/api/cart/${item.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ quantity: newQty })
+            });
+            localStorage.setItem(BAG_KEY, JSON.stringify(updated));
+        } catch {
+            let bag = getLocalBag();
+            if (newQty <= 0) bag = bag.filter((i) => i.name !== item.name);
+            else {
+                const found = bag.find((i) => i.name === item.name);
+                if (found) found.quantity = newQty;
+            }
+            localStorage.setItem(BAG_KEY, JSON.stringify(bag));
+        }
+        updateCartBadge();
+        renderCart();
+    }
+
+    async function clearCart() {
+        try { await apiFetch('/api/cart', { method: 'DELETE' }); } catch {}
+        localStorage.setItem(BAG_KEY, JSON.stringify([]));
+        updateCartBadge();
+        renderCart();
+        showToast('Cart cleared');
+    }
+
+    async function renderCart() {
+        const bag = await getCart();
+        if (!bag.length) {
+            container.innerHTML = `
+                <div style="text-align:center;padding:60px 20px;background:#f4f8f5;border-radius:14px;">
+                    <h2 style="color:#2d6a4f;margin-bottom:12px;">Your Cart is Empty</h2>
+                    <a href="shop.html" class="tl-btn">Continue Shopping</a>
+                </div>
+            `;
+            return;
+        }
+
+        const subtotal = bag.reduce((s, i) => s + Number(i.price) * (i.quantity || 1), 0);
+        const delivery = subtotal >= 499 ? 0 : 49;
+        const total = subtotal + delivery;
+
+        container.innerHTML = `
+            <h1 style="color:#1b4332;margin-bottom:20px;">Shopping Cart</h1>
+            <div>
+                ${bag.map((item, idx) => `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <img src="${item.image}" alt="${item.name}">
+                            <div>
+                                <h3>${item.name}</h3>
+                                <p style="color:#2d6a4f;font-weight:600;">₹${Number(item.price).toLocaleString('en-IN')}</p>
+                            </div>
+                        </div>
+                        <div class="cart-qty">
+                            <button class="qty-dec" data-idx="${idx}">-</button>
+                            <span>${item.quantity || 1}</span>
+                            <button class="qty-inc" data-idx="${idx}">+</button>
+                        </div>
+                        <button class="tl-btn tl-btn-danger remove-btn" data-idx="${idx}">Remove</button>
+                    </div>
+                `).join('')}
+            </div>
+
+            <div class="cart-summary">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Subtotal</span><strong>₹${subtotal.toLocaleString('en-IN')}</strong></div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Delivery (Free above ₹499)</span><strong>${delivery === 0 ? 'FREE' : '₹' + delivery}</strong></div>
+                <hr style="margin:12px 0;border:none;border-top:1px solid #cde0d4;">
+                <div style="display:flex;justify-content:space-between;font-size:20px;margin-bottom:16px;"><strong>Total</strong><strong style="color:#2d6a4f;">₹${total.toLocaleString('en-IN')}</strong></div>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                    <button id="clear-cart-btn" class="tl-btn tl-btn-outline">Clear Cart</button>
+                    <a href="checkout.html" class="tl-btn">Proceed to Checkout</a>
+                </div>
+            </div>
+        `;
+
+        container.querySelectorAll('.qty-dec').forEach((b) => b.addEventListener('click', () => {
+            const item = bag[Number(b.dataset.idx)];
+            updateQty(item, (item.quantity || 1) - 1);
+        }));
+        container.querySelectorAll('.qty-inc').forEach((b) => b.addEventListener('click', () => {
+            const item = bag[Number(b.dataset.idx)];
+            updateQty(item, (item.quantity || 1) + 1);
+        }));
+        container.querySelectorAll('.remove-btn').forEach((b) => b.addEventListener('click', () => {
+            const item = bag[Number(b.dataset.idx)];
+            updateQty(item, 0);
+        }));
+        document.getElementById('clear-cart-btn').addEventListener('click', clearCart);
+    }
+
+    renderCart();
+});
+</script>
+</body>
+</html>

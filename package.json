@@ -1,0 +1,14 @@
+{
+  "name": "tealeaf-ecommerce",
+  "version": "1.0.0",
+  "description": "TeaLeaf Full-Stack Herbal Tea E-Commerce Website",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "admin": "node admin-server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^4.19.2"
+  }
+}
