@@ -116,10 +116,10 @@ window.TEALEAF_PRODUCTS = [
                     <a href="contact.html" class="${page === 'contact.html' ? 'active' : ''}">Contact</a>
                 </nav>
                 <div class="tl-icons">
-                    <button class="tl-icon-btn" id="tl-search-toggle" title="Search">🔍</button>
-                    <button class="tl-icon-btn" id="tl-profile-toggle" title="Profile">👤</button>
-                    <a class="tl-icon-btn" href="cart.html" title="My Bag">
-                        🛒 <span class="tl-bag-badge" id="tl-bag-badge">0</span>
+                    <button class="tl-icon-btn" id="tl-search-toggle" title="Search">🔎</button>
+                    <button class="tl-icon-btn" id="tl-profile-toggle" title="Profile">👩🏻</button>
+            <a class="tl-icon-btn tl-cart-link" href="cart.html" title="My Bag">🛍️ <span class="tl-cart-count">0</span>
+
                     </a>
                 </div>
             </header>
